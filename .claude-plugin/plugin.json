@@ -1,0 +1,25 @@
+{
+  "name": "bilingual",
+  "version": "0.2.1",
+  "description": "Type in your own language, send English; read replies in English with a translation below. 双语对照学英语",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Your language / 你的语言",
+      "description": "Replies are translated into it, and what you type in it is sent in English",
+      "options": [
+        "Simplified Chinese",
+        "Traditional Chinese",
+        "Japanese",
+        "Korean",
+        "Russian"
+      ],
+      "default": "Simplified Chinese"
+    }
+  },
+  "author": {
+    "name": "bilingual authors"
+  },
+  "license": "MIT"
+}

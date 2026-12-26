@@ -1,0 +1,11 @@
+{
+  "name": "bilingual",
+  "owner": { "name": "bilingual authors" },
+  "plugins": [
+    {
+      "name": "bilingual",
+      "source": "./",
+      "description": "Type in your own language, send English; read replies in English with a translation below."
+    }
+  ]
+}
