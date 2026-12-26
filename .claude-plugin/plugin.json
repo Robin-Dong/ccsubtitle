@@ -1,7 +1,7 @@
 {
-  "name": "bilingual",
-  "version": "0.2.1",
-  "description": "Type in your own language, send English; read replies in English with a translation below. 双语对照学英语",
+  "name": "ccsubtitle",
+  "version": "0.3.0",
+  "description": "Learn English while you code: type in your own language, send English, and read a translation under every reply.",
   "types": "./types/index.d.ts",
   "userConfig": {
     "language": {
@@ -19,7 +19,7 @@
     }
   },
   "author": {
-    "name": "bilingual authors"
+    "name": "ccsubtitle authors"
   },
   "license": "MIT"
 }

@@ -6,9 +6,9 @@ export type Reply = { text: string; isPending: boolean }
 
 declare module 'claude-code' {
   interface PluginState {
-    bilingual: { originals: Originals; replies: StateFamily<Reply> }
+    ccsubtitle: { originals: Originals; replies: StateFamily<Reply> }
   }
   interface PluginComponents {
-    bilingual: { translation: { text: string; data?: unknown } }
+    ccsubtitle: { translation: { text: string; data?: unknown } }
   }
 }

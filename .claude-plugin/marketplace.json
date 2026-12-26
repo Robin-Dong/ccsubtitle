@@ -1,11 +1,13 @@
 {
-  "name": "bilingual",
-  "owner": { "name": "bilingual authors" },
+  "name": "ccsubtitle",
+  "owner": {
+    "name": "ccsubtitle authors"
+  },
   "plugins": [
     {
-      "name": "bilingual",
+      "name": "ccsubtitle",
       "source": "./",
-      "description": "Type in your own language, send English; read replies in English with a translation below."
+      "description": "Learn English while you code: type in your own language, send English, and read a translation under every reply."
     }
   ]
 }

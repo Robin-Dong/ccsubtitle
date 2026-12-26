@@ -4,9 +4,9 @@ import type { EngineInterface, Register } from 'claude-code'
 import { instructions, isEnglish, isNative, nativeOf, protect, restore, wrap } from './translate'
 import type { Native } from './translate'
 
-const originals = atom({ plugin: 'bilingual', key: 'originals' } as const, {})
+const originals = atom({ plugin: 'ccsubtitle', key: 'originals' } as const, {})
 
-const replies = { plugin: 'bilingual', key: 'replies' } as const
+const replies = { plugin: 'ccsubtitle', key: 'replies' } as const
 
 type Side = 'input' | 'output'
 
@@ -139,7 +139,7 @@ export const register: Register = (on, options) => {
         message: {
           type: 'system',
           content: [{ type: 'text', text: native.ui.reading }],
-          name: 'bilingual.translation',
+          name: 'ccsubtitle.translation',
           data: { isPlace: true },
         },
       })
@@ -172,13 +172,13 @@ export const register: Register = (on, options) => {
       message: {
         type: 'system',
         content: [{ type: 'text', text }],
-        name: 'bilingual.translation',
+        name: 'ccsubtitle.translation',
       },
     })
     return done
   })
 
-  on('ui.render', { plugin: 'bilingual', component: 'translation' }, async ($, e) => {
+  on('ui.render', { plugin: 'ccsubtitle', component: 'translation' }, async ($, e) => {
     const { Box, Markdown, Text } = $.ui.resolve(e)
     const { value } = await $.state.get({ ...replies, id: e.requestId })
     // A place never filled (the session closed first) draws nothing.

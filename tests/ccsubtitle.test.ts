@@ -47,7 +47,7 @@ test('the row shows the original beside the English', async ($, on) => {
   })
   await $.prompt.submit(typed('你好'))
   const ui = await $.ui.mount({
-    plugin: 'bilingual', surface: 'terminal', component: 'UserMessage', requestId: 'm',
+    plugin: 'ccsubtitle', surface: 'terminal', component: 'UserMessage', requestId: 'm',
     props: { text: 'Hello', origin: { kind: 'composer' }, isExpanded: false },
   })
   expect(drawn).toBe('Hello\n\n原文：你好')
@@ -117,7 +117,7 @@ test('in fullscreen the place is taken before the translation arrives', async ($
   })
   await $.session.start(start)
   const ui = await $.ui.mount({
-    plugin: 'bilingual', surface: 'terminal', component: 'UserMessage', requestId: 'm',
+    plugin: 'ccsubtitle', surface: 'terminal', component: 'UserMessage', requestId: 'm',
     viewport: { columns: 100, rows: 40, isFullscreen: true },
     props: { text: 'Hi', origin: { kind: 'composer' }, isExpanded: false },
   })
