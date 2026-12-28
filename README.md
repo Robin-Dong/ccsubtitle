@@ -19,7 +19,7 @@ You see how your own thoughts are said in English, and you can try each reply in
 - **Both directions.** Your messages go out in English, with what you typed shown below them. Replies are translated in place.
 - **Real formatting.** Headings, lists, tables and code in a translation look the way they do in Claude's own replies.
 - **No waiting.** Send your next message while a reply is still being translated; each translation stays under its own reply.
-- **Code is left alone.** Fenced code blocks are never sent to the translator.
+- **Code is left alone.** Fenced code blocks come through exactly as they were.
 - **Survives a resume.** Translations and originals come back with the session.
 - **No API key.** It uses the Claude login you already have.
 
@@ -80,7 +80,7 @@ ccsubtitle has no server and sends your text to no other service. Translations a
 ## Limits
 
 - Slash commands, and Claude's short notes between tool calls, are not translated.
-- If a translation fails, your message is sent as you typed it.
+- If your message cannot be translated, it is sent as you typed it. A reply is tried three times before it is marked as failed.
 - Haiku sees one reply at a time, so it can misread a word that depends on earlier context.
 - Close a session while a reply is being translated and that translation is lost.
 - Outside fullscreen mode (in tmux by default), a late translation appears at the bottom instead of under its reply.

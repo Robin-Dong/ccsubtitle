@@ -1,6 +1,6 @@
 {
   "name": "ccsubtitle",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Learn English while you code: type in your own language, send English, and read a translation under every reply.",
   "types": "./types/index.d.ts",
   "userConfig": {

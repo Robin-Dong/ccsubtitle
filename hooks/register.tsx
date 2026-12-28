@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import { instructions, isEnglish, isNative, nativeOf, protect, restore, wrap } from './translate'
+import { instructions, isEnglish, isNative, isSubtitle, nativeOf, restore, shorten, unwrap, wrap } from './translate'
 import type { Native } from './translate'
 
 const originals = atom({ plugin: 'ccsubtitle', key: 'originals' } as const, {})
@@ -42,8 +42,15 @@ const askInChild = async ($: EngineInterface, text: string, to: string, native: 
       [
         'claude', '-p', '--model', 'haiku', '--effort', 'low', '--system-prompt', instructions(to, native),
         '--tools', '', '--strict-mcp-config', '--no-session-persistence',
+        // No CLAUDE.md or other plugins: the translator took them for the text.
+        '--safe-mode',
       ],
-      { cwd: '/tmp', stdin: wrap(text, to), timeoutMs: to === 'English' ? 20000 : 90000 },
+      {
+        cwd: '/tmp',
+        env: { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' },
+        stdin: wrap(text, to),
+        timeoutMs: to === 'English' ? 20000 : 60000,
+      },
     )
     return r.exitCode === 0 ? r.stdout : null
   } catch {
@@ -52,11 +59,21 @@ const askInChild = async ($: EngineInterface, text: string, to: string, native: 
 }
 
 const translate = async ($: EngineInterface, text: string, to: string, native: Native) => {
-  const { masked, blocks } = protect(text)
+  const source = shorten(text)
   // Replies stay on Haiku: they never fall back to the session's model.
-  let reply = to === 'English' ? await askInSession($, masked, to, native) : undefined
-  if (reply === undefined) reply = await askInChild($, masked, to, native)
-  return reply ? restore(reply.trim(), blocks) || null : null
+  let reply = to === 'English' ? await askInSession($, source, to, native) : undefined
+  if (reply === undefined) reply = await askInChild($, source, to, native)
+  const translation = reply ? unwrap(reply) : null
+  return translation === null ? null : restore(translation, text)
+}
+
+/** A reply gets three tries; only when all have failed is it given up. */
+const translateReply = async ($: EngineInterface, text: string, native: Native) => {
+  for (let tries = 0; tries < 3; tries += 1) {
+    const reply = await translate($, text, native.name, native)
+    if (reply !== null && isSubtitle(reply, text, native)) return reply
+  }
+  return null
 }
 
 const label = async ($: EngineInterface, side: Side) =>
@@ -146,7 +163,7 @@ export const register: Register = (on, options) => {
       if (row.uuid === undefined) return done
       const id = `row:${row.uuid}`
       await $.state.set({ ...replies, id }, { text: native.ui.reading, isPending: true })
-      const text = await translate($, e.answer, native.name, native)
+      const text = await translateReply($, e.answer, native)
       const reply =
         text === null
           ? { text: native.ui.readFailed, isPending: true }
@@ -161,7 +178,7 @@ export const register: Register = (on, options) => {
     }
 
     $.ui.status(native.ui.reading)
-    const text = await translate($, e.answer, native.name, native)
+    const text = await translateReply($, e.answer, native)
     $.ui.status(undefined)
     if (text === null) {
       $.ui.toast(native.ui.readFailed)
