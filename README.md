@@ -80,7 +80,7 @@ ccsubtitle has no server and sends your text to no other service. Translations a
 ## Limits
 
 - Slash commands, and Claude's short notes between tool calls, are not translated.
-- If your message cannot be translated, it is sent as you typed it. A reply is tried three times before it is marked as failed.
+- Both directions get up to three attempts. Each input attempt times out after 60 seconds. If all fail, your original message is sent.
 - Haiku sees one reply at a time, so it can misread a word that depends on earlier context.
 - Close a session while a reply is being translated and that translation is lost.
 - Outside fullscreen mode (in tmux by default), a late translation appears at the bottom instead of under its reply.

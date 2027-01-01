@@ -23,7 +23,7 @@ const askInSession = async ($: EngineInterface, text: string, to: string, native
       from: {},
       prompt: `${instructions(to, native)}
 Use the earlier conversation only to resolve what words refer to. Call no tools.\n\n${wrap(text, to)}`,
-      timeoutMs: 20000,
+      timeoutMs: 60000,
     })
     if (r.isAnswered) return r.text
     return r.reason === 'aborted' ? null : undefined
@@ -49,7 +49,7 @@ const askInChild = async ($: EngineInterface, text: string, to: string, native: 
         cwd: '/tmp',
         env: { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' },
         stdin: wrap(text, to),
-        timeoutMs: to === 'English' ? 20000 : 60000,
+        timeoutMs: 60000,
       },
     )
     return r.exitCode === 0 ? r.stdout : null
@@ -60,18 +60,17 @@ const askInChild = async ($: EngineInterface, text: string, to: string, native: 
 
 const translate = async ($: EngineInterface, text: string, to: string, native: Native) => {
   const source = shorten(text)
-  // Replies stay on Haiku: they never fall back to the session's model.
-  let reply = to === 'English' ? await askInSession($, source, to, native) : undefined
-  if (reply === undefined) reply = await askInChild($, source, to, native)
-  const translation = reply ? unwrap(reply) : null
-  return translation === null ? null : restore(translation, text)
-}
-
-/** A reply gets three tries; only when all have failed is it given up. */
-const translateReply = async ($: EngineInterface, text: string, native: Native) => {
-  for (let tries = 0; tries < 3; tries += 1) {
-    const reply = await translate($, text, native.name, native)
-    if (reply !== null && isSubtitle(reply, text, native)) return reply
+  // Count the session request as attempt one. Only Haiku handles retries.
+  const input = to === 'English'
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const session = input && attempt === 0
+    const reply = session
+      ? await askInSession($, source, to, native)
+      : await askInChild($, source, to, native)
+    if (session && reply === null) return null // Explicit cancellation.
+    const translation = reply && unwrap(reply)
+    const result = translation && restore(translation, text)
+    if (result && (input || isSubtitle(result, text, native))) return result
   }
   return null
 }
@@ -163,7 +162,7 @@ export const register: Register = (on, options) => {
       if (row.uuid === undefined) return done
       const id = `row:${row.uuid}`
       await $.state.set({ ...replies, id }, { text: native.ui.reading, isPending: true })
-      const text = await translateReply($, e.answer, native)
+      const text = await translate($, e.answer, native.name, native)
       const reply =
         text === null
           ? { text: native.ui.readFailed, isPending: true }
@@ -178,7 +177,7 @@ export const register: Register = (on, options) => {
     }
 
     $.ui.status(native.ui.reading)
-    const text = await translateReply($, e.answer, native)
+    const text = await translate($, e.answer, native.name, native)
     $.ui.status(undefined)
     if (text === null) {
       $.ui.toast(native.ui.readFailed)

@@ -208,3 +208,16 @@ test('keep translated reports about translation', async ($, on) => {
   await $.turn.complete(ended('I am translating the document.'))
   expect(session.appended().length).toBe(1)
 })
+
+for (const success of [true, false]) {
+  test('input uses at most two Haiku retries, success=' + success, async ($, on) => {
+    let calls = 0
+    const asked = world(on, () => null, {}, () => {
+      calls += 1
+      return success && calls === 2 ? 'Hello' : null
+    })
+    expect((await $.prompt.submit(typed('你好'))).text).toBe(success ? 'Hello' : '你好')
+    expect(asked.length).toBe(1)
+    expect(calls).toBe(2)
+  })
+}
